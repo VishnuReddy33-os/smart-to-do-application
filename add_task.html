@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block page_title %}Add New Task{% endblock %}
+{% block content %}
+<div class="form-container">
+  <div class="form-card">
+    <div class="form-header">
+      <h4><i class="fas fa-plus-circle me-2"></i>Create New Task</h4>
+      <p class="text-muted">Fill in the details below to add a new task</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('add_task') }}" class="task-form">
+      <div class="row g-4">
+
+        <div class="col-md-12">
+          <label for="title" class="form-label required">Task Title</label>
+          <input type="text" class="form-control" id="title" name="title" placeholder="Enter task title..." required>
+        </div>
+
+        <div class="col-md-12">
+          <label for="description" class="form-label">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="2" placeholder="Short description (optional)..."></textarea>
+        </div>
+
+        <div class="col-md-12">
+          <label for="notes" class="form-label">Notes</label>
+          <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Any additional notes, links, or references..."></textarea>
+        </div>
+
+        <div class="col-md-6">
+          <label for="priority" class="form-label">Priority</label>
+          <select class="form-select" id="priority" name="priority">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="category" class="form-label">Category</label>
+          <select class="form-select" id="category" name="category">
+            <option value="Study">Study</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="Coding">Coding</option>
+            <option value="Health">Health</option>
+            <option value="Other" selected>Other</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="due_date" class="form-label">Due Date</label>
+          <input type="date" class="form-control" id="due_date" name="due_date">
+        </div>
+
+        <div class="col-md-6">
+          <label for="remind_at" class="form-label">
+            <i class="fas fa-bell me-1 text-warning"></i>Email Reminder
+          </label>
+          <input type="datetime-local" class="form-control" id="remind_at" name="remind_at">
+          <div class="form-text">We'll email you at this time (requires email setup).</div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="status" class="form-label">Status</label>
+          <select class="form-select" id="status" name="status">
+            <option value="Pending" selected>Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+
+        <!-- Subtasks -->
+        <div class="col-md-12">
+          <label class="form-label"><i class="fas fa-list-check me-1"></i>Subtasks</label>
+          <div id="subtask-list">
+            <div class="subtask-row input-group mb-2">
+              <input type="text" name="subtask_title[]" class="form-control" placeholder="Subtask title...">
+              <button type="button" class="btn btn-outline-danger remove-subtask"><i class="fas fa-times"></i></button>
+            </div>
+          </div>
+          <button type="button" id="add-subtask" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-plus me-1"></i>Add Subtask
+          </button>
+        </div>
+
+        <div class="col-md-12">
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Create Task</button>
+            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary"><i class="fas fa-times me-2"></i>Cancel</a>
+          </div>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.getElementById('add-subtask').addEventListener('click', function () {
+  const row = document.createElement('div');
+  row.className = 'subtask-row input-group mb-2';
+  row.innerHTML = `<input type="text" name="subtask_title[]" class="form-control" placeholder="Subtask title...">
+                   <button type="button" class="btn btn-outline-danger remove-subtask"><i class="fas fa-times"></i></button>`;
+  document.getElementById('subtask-list').appendChild(row);
+});
+document.getElementById('subtask-list').addEventListener('click', function (e) {
+  if (e.target.closest('.remove-subtask')) {
+    const rows = this.querySelectorAll('.subtask-row');
+    if (rows.length > 1) e.target.closest('.subtask-row').remove();
+    else e.target.closest('.subtask-row').querySelector('input').value = '';
+  }
+});
+</script>
+{% endblock %}

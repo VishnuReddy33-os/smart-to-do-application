@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block page_title %}Edit Task{% endblock %}
+{% block content %}
+<div class="form-container">
+  <div class="form-card">
+    <div class="form-header">
+      <h4><i class="fas fa-edit me-2"></i>Edit Task</h4>
+      <p class="text-muted">Update the task details below</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('edit_task', task_id=task.id) }}" class="task-form">
+      <div class="row g-4">
+
+        <div class="col-md-12">
+          <label for="title" class="form-label required">Task Title</label>
+          <input type="text" class="form-control" id="title" name="title" value="{{ task.title }}" required>
+        </div>
+
+        <div class="col-md-12">
+          <label for="description" class="form-label">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="2">{{ task.description or '' }}</textarea>
+        </div>
+
+        <div class="col-md-12">
+          <label for="notes" class="form-label">Notes</label>
+          <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Any additional notes, links, or references...">{{ task.notes or '' }}</textarea>
+        </div>
+
+        <div class="col-md-6">
+          <label for="priority" class="form-label">Priority</label>
+          <select class="form-select" id="priority" name="priority">
+            {% for p in ['High','Medium','Low'] %}
+            <option value="{{ p }}" {% if task.priority == p %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="category" class="form-label">Category</label>
+          <select class="form-select" id="category" name="category">
+            {% for c in ['Study','Work','Personal','Coding','Health','Other'] %}
+            <option value="{{ c }}" {% if task.category == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="due_date" class="form-label">Due Date</label>
+          <input type="date" class="form-control" id="due_date" name="due_date"
+                 value="{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '' }}">
+        </div>
+
+        <div class="col-md-6">
+          <label for="remind_at" class="form-label">
+            <i class="fas fa-bell me-1 text-warning"></i>Email Reminder
+          </label>
+          <input type="datetime-local" class="form-control" id="remind_at" name="remind_at"
+                 value="{{ task.remind_at.strftime('%Y-%m-%dT%H:%M') if task.remind_at else '' }}">
+        </div>
+
+        <div class="col-md-6">
+          <label for="status" class="form-label">Status</label>
+          <select class="form-select" id="status" name="status">
+            {% for s in ['Pending','In Progress','Completed'] %}
+            <option value="{{ s }}" {% if task.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Subtasks -->
+        <div class="col-md-12">
+          <label class="form-label"><i class="fas fa-list-check me-1"></i>Subtasks</label>
+          <div id="subtask-list">
+            {% for subtask in task.subtasks %}
+            <div class="subtask-row input-group mb-2">
+              <div class="input-group-text">
+                <input type="checkbox" class="form-check-input mt-0 subtask-check"
+                       data-subtask-id="{{ subtask.id }}" {% if subtask.completed %}checked{% endif %}>
+              </div>
+              <input type="text" name="subtask_title[]" class="form-control {% if subtask.completed %}text-decoration-line-through text-muted{% endif %}"
+                     value="{{ subtask.title }}">
+              <button type="button" class="btn btn-outline-danger remove-subtask"><i class="fas fa-times"></i></button>
+            </div>
+            {% else %}
+            <div class="subtask-row input-group mb-2">
+              <input type="text" name="subtask_title[]" class="form-control" placeholder="Subtask title...">
+              <button type="button" class="btn btn-outline-danger remove-subtask"><i class="fas fa-times"></i></button>
+            </div>
+            {% endfor %}
+          </div>
+          <button type="button" id="add-subtask" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-plus me-1"></i>Add Subtask
+          </button>
+        </div>
+
+        <div class="col-md-12">
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Update Task</button>
+            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary"><i class="fas fa-times me-2"></i>Cancel</a>
+          </div>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Subtask add/remove
+document.getElementById('add-subtask').addEventListener('click', function () {
+  const row = document.createElement('div');
+  row.className = 'subtask-row input-group mb-2';
+  row.innerHTML = `<input type="text" name="subtask_title[]" class="form-control" placeholder="Subtask title...">
+                   <button type="button" class="btn btn-outline-danger remove-subtask"><i class="fas fa-times"></i></button>`;
+  document.getElementById('subtask-list').appendChild(row);
+});
+document.getElementById('subtask-list').addEventListener('click', function (e) {
+  if (e.target.closest('.remove-subtask')) {
+    const rows = this.querySelectorAll('.subtask-row');
+    if (rows.length > 1) e.target.closest('.subtask-row').remove();
+    else e.target.closest('.subtask-row').querySelector('input[type=text]').value = '';
+  }
+});
+
+// Live subtask toggle on edit page
+document.querySelectorAll('.subtask-check').forEach(cb => {
+  cb.addEventListener('change', function () {
+    const id = this.dataset.subtaskId;
+    fetch(`/subtask/toggle/${id}`, { method: 'POST' })
+      .then(r => r.json())
+      .then(data => {
+        const input = this.closest('.subtask-row').querySelector('input[type=text]');
+        if (data.completed) input.classList.add('text-decoration-line-through','text-muted');
+        else input.classList.remove('text-decoration-line-through','text-muted');
+      });
+  });
+});
+</script>
+{% endblock %}

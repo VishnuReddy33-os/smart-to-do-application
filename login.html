@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block page_title %}Login{% endblock %}
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="brand-icon mx-auto mb-3"><i class="fas fa-tasks"></i></div>
+      <h4>Welcome Back</h4>
+      <p class="text-muted">Sign in to your Smart Todo account</p>
+    </div>
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fas fa-user"></i></span>
+          <input type="text" name="username" class="form-control" placeholder="Enter username" required autofocus>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fas fa-lock"></i></span>
+          <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+        </div>
+      </div>
+      <div class="mb-3 form-check">
+        <input type="checkbox" name="remember" class="form-check-input" id="remember">
+        <label class="form-check-label" for="remember">Remember me</label>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 mb-3">
+        <i class="fas fa-sign-in-alt me-2"></i>Login
+      </button>
+      <p class="text-center text-muted mb-0">
+        Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
+      </p>
+    </form>
+  </div>
+</div>
+{% endblock %}
